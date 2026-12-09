@@ -4,12 +4,27 @@
 import { PALETTE, RULES } from './config.js';
 
 function panel(ctx, x, y, w, h) {
+  ctx.save();
+  ctx.shadowColor = 'rgba(0,0,0,0.55)';
+  ctx.shadowBlur = 14;
+  ctx.shadowOffsetY = 5;
   ctx.beginPath();
   ctx.roundRect(x, y, w, h, 16);
-  ctx.fillStyle = 'rgba(6, 34, 54, 0.88)';
+  const grad = ctx.createLinearGradient(x, y, x, y + h);
+  grad.addColorStop(0, 'rgba(13, 62, 94, 0.96)');
+  grad.addColorStop(1, 'rgba(5, 30, 50, 0.96)');
+  ctx.fillStyle = grad;
   ctx.fill();
+  ctx.restore();
+  ctx.beginPath();
+  ctx.roundRect(x, y, w, h, 16);
   ctx.lineWidth = 2;
-  ctx.strokeStyle = 'rgba(46, 230, 255, 0.45)';
+  ctx.strokeStyle = 'rgba(46, 230, 255, 0.65)';
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.roundRect(x + 3, y + 3, w - 6, h - 6, 13);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = 'rgba(255, 61, 242, 0.28)';
   ctx.stroke();
 }
 
@@ -18,26 +33,48 @@ export function drawHud(ctx, game, table, view) {
   const w = view.hudW;
   let y = view.hudY;
 
-  ctx.textAlign = 'left';
+  // Backglass marquee: a bulb-lit sign over the title, like the real machine's head.
+  panel(ctx, x, y, w, 86);
+  const chase = Math.floor(game.time * 6) % 2;
+  for (let i = 0; i < 14; i++) {
+    const bx = x + 14 + i * ((w - 28) / 13);
+    for (const by of [y + 9, y + 77]) {
+      ctx.beginPath();
+      ctx.arc(bx, by, 3.6, 0, Math.PI * 2);
+      const lit = (i + (by > y + 40 ? 1 : 0)) % 2 === chase;
+      ctx.fillStyle = lit ? PALETTE.amber : 'rgba(255, 197, 61, 0.30)';
+      if (lit) { ctx.shadowColor = PALETTE.amber; ctx.shadowBlur = 10; }
+      ctx.fill();
+      ctx.shadowBlur = 0;
+    }
+  }
+  ctx.textAlign = 'center';
   ctx.textBaseline = 'alphabetic';
-  ctx.font = '900 40px system-ui, sans-serif';
+  ctx.font = '900 38px system-ui, sans-serif';
   ctx.fillStyle = PALETTE.cyan;
   ctx.shadowColor = PALETTE.cyan;
   ctx.shadowBlur = 14;
-  ctx.fillText('NEON REEF', x, y + 40);
+  ctx.fillText('NEON REEF', x + w / 2, y + 42);
   ctx.shadowBlur = 0;
-  ctx.font = '900 24px system-ui, sans-serif';
+  ctx.font = '900 22px system-ui, sans-serif';
   ctx.fillStyle = PALETTE.magenta;
-  ctx.fillText('P I N B A L L', x + 2, y + 70);
-  y += 92;
+  ctx.shadowColor = PALETTE.magenta;
+  ctx.shadowBlur = 10;
+  ctx.fillText('P I N B A L L', x + w / 2, y + 68);
+  ctx.shadowBlur = 0;
+  ctx.textAlign = 'left';
+  y += 98;
 
   panel(ctx, x, y, w, 118);
   ctx.fillStyle = 'rgba(190, 240, 255, 0.8)';
   ctx.font = '800 14px system-ui, sans-serif';
   ctx.fillText('SCORE', x + 18, y + 28);
   ctx.fillStyle = '#ffffff';
-  ctx.font = '900 42px system-ui, sans-serif';
-  ctx.fillText(game.score.toLocaleString('en-US'), x + 18, y + 72);
+  ctx.font = '900 44px system-ui, sans-serif';
+  ctx.shadowColor = PALETTE.cyan;
+  ctx.shadowBlur = 12;
+  ctx.fillText(game.score.toLocaleString('en-US'), x + 16, y + 74);
+  ctx.shadowBlur = 0;
   ctx.fillStyle = 'rgba(190, 240, 255, 0.85)';
   ctx.font = '700 16px system-ui, sans-serif';
   ctx.fillText(`HIGH ${Math.max(game.highScore, game.score).toLocaleString('en-US')}`, x + 18, y + 100);
@@ -58,7 +95,7 @@ export function drawHud(ctx, game, table, view) {
   ctx.font = '800 13px system-ui, sans-serif';
   ctx.fillText('TOP LANES — SPELL REEF FOR MULTIPLIER', x + 18, y + 24);
   table.lanes.forEach((lane, i) => {
-    const cx = x + 52 + i * 78;
+    const cx = x + 44 + i * ((w - 88) / 3);
     const cy = y + 54;
     ctx.beginPath();
     ctx.arc(cx, cy, 21, 0, Math.PI * 2);
@@ -110,10 +147,10 @@ export function drawHud(ctx, game, table, view) {
   ctx.fillStyle = 'rgba(230, 250, 255, 0.95)';
   ctx.font = '700 15px system-ui, sans-serif';
   const lines = [
-    'Z / ← left flipper    / / → right flipper',
-    'Hold SPACE plunger — release to launch',
-    'A / D nudge (3 = tilt) · P pause · R restart',
-    'Touch: tap left / right half to flip',
+    'Z / ←  left flipper',
+    '/ / →  right flipper',
+    'Hold SPACE — release to launch',
+    'A/D nudge · P pause · R restart',
   ];
   lines.forEach((line, i) => ctx.fillText(line, x + 18, y + 52 + i * 21));
   y += 134;

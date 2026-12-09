@@ -316,8 +316,8 @@ function computeView() {
   canvas.height = Math.round(h * devicePixelRatio);
   // Below ~760px the HUD would squeeze the table, so it hides and the table centres.
   const showHud = w >= 760;
-  const hudW = showHud ? 340 : 0;
-  const gap = showHud ? 24 : 0;
+  const hudW = showHud ? 308 : 0;
+  const gap = showHud ? 18 : 0;
   const tableScale = Math.min((w - hudW - gap - 32) / TABLE.width, (h - 16) / TABLE.height);
   const tableW = TABLE.width * tableScale;
   const tableH = TABLE.height * tableScale;
@@ -342,9 +342,12 @@ window.addEventListener('resize', () => { view = computeView(); });
 
 function draw() {
   ctx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0);
-  const grad = ctx.createLinearGradient(0, 0, window.innerWidth, window.innerHeight);
-  grad.addColorStop(0, '#03182b');
-  grad.addColorStop(1, '#062a44');
+  const grad = ctx.createRadialGradient(
+    window.innerWidth * 0.38, window.innerHeight * 0.42, 60,
+    window.innerWidth * 0.5, window.innerHeight * 0.5, window.innerWidth * 0.75);
+  grad.addColorStop(0, '#0a3d63');
+  grad.addColorStop(0.55, '#052742');
+  grad.addColorStop(1, '#02121f');
   ctx.fillStyle = grad;
   ctx.fillRect(0, 0, window.innerWidth, window.innerHeight);
   ctx.save();
@@ -380,15 +383,23 @@ function stageShot(name) {
 
   if (name === 'cover') {
     game.jackpotLit = true;
+    game.multiplier = 5;
+    game.score = 2847500;
+    game.highScore = 3910750;
+    table.lanes.forEach((l) => { l.lit = true; });
     table.dropTargets.forEach((t) => { t.down = true; });
     game.balls = [makeBall(252, 468, 260, 380)];
     game.balls[0].trail = [
-      { x: 214, y: 412 }, { x: 224, y: 428 }, { x: 234, y: 443 }, { x: 244, y: 456 },
+      { x: 196, y: 386 }, { x: 208, y: 404 }, { x: 220, y: 422 },
+      { x: 232, y: 438 }, { x: 242, y: 453 },
     ];
-    table.bumpers[1].flash = 0.45;
-    table.bumpers[0].flash = 0.3;
-    burst(250, 300, '#2ee6ff', 18);
-    showBanner(game, 'JACKPOT LIT — SHOOT THE RAMP', 2.0);
+    table.bumpers.forEach((b, i) => { b.flash = 0.55 - i * 0.12; });
+    table.standups[0].flash = 0.6;
+    burst(250, 300, '#2ee6ff', 22);
+    burst(148, 322, '#ff5d7e', 16);
+    burst(352, 322, '#ffc53d', 16);
+    showBanner(game, 'JACKPOT LIT!', 2.0);
+    game.lastEvent = 'CORAL bank cleared — ramp jackpot lit';
   } else if (name === 'action') {
     game.multiball = true;
     game.score = 1962750;
